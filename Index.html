@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Craft Master Animation Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Arial Black',Arial,sans-serif;}
+body{
+background:linear-gradient(45deg, #000, #111, #000);
+color:#0ff;
+overflow:hidden;
+text-align:center;
+}
+#loading{
+position:fixed;width:100%;height:100%;background:#000;
+display:flex;align-items:center;justify-content:center;flex-direction:column;
+z-index:1000;transition:all 1s;
+}
+#loading h1{font-size:48px;animation:glow 2s infinite;}
+#loading p{font-size:24px;margin-top:20px;animation:fade 1.5s infinite;}
+@keyframes glow{0%,100%{text-shadow:0 0 20px #0ff;}50%{text-shadow:0 0 50px #0ff,0 0 100px #0ff;}}
+@keyframes fade{0%,100%{opacity:0.5;}50%{opacity:1;}}
+
+/* HOME SCREEN */
+#home{display:none;padding:20px;background:radial-gradient(circle,#111,#000);height:100vh;}
+#home h1{font-size:80px;text-shadow:0 0 40px #0ff;margin-bottom:20px;}
+#home p{font-size:28px;margin:30px 0;}
+.menubtn{padding:25px 50px;font-size:24px;border:4px solid #0ff;border-radius:20px;
+background:rgba(0,255,255,0.1);color:#0ff;margin:15px;cursor:pointer;transition:0.4s;
+box-shadow:0 0 30px #0ff;backdrop-filter:blur(10px);}
+.menubtn:hover{background:#0ff;color:#000;transform:scale(1.05);box-shadow:0 0 60px #0ff;}
+
+/* LEVELS SCREEN */
+#levels{display:none;padding:20px;background:radial-gradient(circle,#111,#000);height:100vh;}
+.levelbtn{padding:20px 30px;font-size:20px;margin:10px;border:3px solid #0ff;border-radius:15px;
+background:rgba(0,255,255,0.2);color:#0ff;cursor:pointer;transition:0.3s;}
+.levelbtn:hover{background:#0ff;color:#000;transform:scale(1.1);}
+.level-locked{opacity:0.4;border-color:#666;pointer-events:none;}
+
+/* SETTINGS SCREEN */
+#settings{display:none;padding:20px;background:radial-gradient(circle,#111,#000);height:100vh;}
+.setting-item{margin:20px 0;font-size:22px;}
+.char-select{display:flex;justify-content:center;flex-wrap:wrap;gap:15px;margin:20px 0;}
+.char-btn{width:80px;height:80px;border:3px solid #0ff;border-radius:15px;cursor:pointer;
+transition:0.3s;font-size:24px;display:flex;align-items:center;justify-content:center;}
+.char-btn.active{background:#0ff;color:#000;box-shadow:0 0 30px #0ff;}
+
+/* MODES SCREEN */
+#modes{display:none;padding:20px;background:radial-gradient(circle,#111,#000);height:100vh;}
+.modebtn{padding:20px 40px;font-size:22px;margin:15px;border:3px solid #0ff;border-radius:15px;
+background:rgba(0,255,255,0.2);color:#0ff;cursor:pointer;transition:0.3s;}
+.modebtn:hover{background:#0ff;color:#000;transform:scale(1.05);}
+
+/* GAME SCREEN */
+#game{display:none;position:relative;}
+canvas{background:linear-gradient(#111,#222);display:block;margin:20px auto;
+border:5px solid #0ff;box-shadow:0 0 50px #0ff;border-radius:15px;}
+#hud{position:absolute;top:20px;left:20px;right:20px;display:flex;justify-content:space-between;
+font-size:24px;text-shadow:0 0 20px #0ff;}
+#controls{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);
+font-size:18px;text-shadow:0 0 10px #0ff;}
+#backbtn{position:absolute;top:20px;left:20px;padding:15px 25px;font-size:18px;
+background:rgba(0,255,255,0.2);border:2px solid #0ff;border-radius:10px;color:#0ff;
+cursor:pointer;transition:0.3s;}
+#backbtn:hover{background:#0ff;color:#000;}
+</style>
+</head>
+
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loading">
+<h1>Craft Master Presents</h1>
+<p>Professional Geometry Dash...</p>
+</div>
+
+<!-- HOME SCREEN -->
+<div id="home">
+<h1>CRAFT MASTER</h1>
+<p>Ultimate Geometry Dash Experience</p>
+<button class="menubtn" onclick="showScreen('levels')">🎮 LEVELS</button>
+<button class="menubtn" onclick="showScreen('modes')">⚡ MODES</button>
+<button class="menubtn" onclick="showScreen('settings')">⚙️ SETTINGS</button>
+<button class="menubtn" onclick="startGame(1)">▶️ PLAY LEVEL 1</button>
+</div>
+
+<!-- LEVELS SCREEN -->
+<div id="levels">
+<h1>🌟 LEVELS</h1>
+<button class="levelbtn" onclick="startGame(1)">Level 1 - Classic</button>
+<button class="levelbtn" onclick="startGame(2)">Level 2 - Spikes</button>
+<button class="levelbtn" onclick="startGame(3)">Level 3 - Jumps</button>
+<button class="levelbtn level-locked" onclick="alert('Complete Level 3!')">Level 4 - Expert</button>
+<button class="menubtn" onclick="showScreen('home')" style="margin-top:40px;">🏠 HOME</button>
+</div>
+
+<!-- MODES SCREEN -->
+<div id="modes">
+<h1>⚡ MODES</h1>
+<button class="modebtn" onclick="currentMode='classic';showScreen('levels')">🏆 Classic</button>
+<button class="modebtn" onclick="currentMode='speedrun';showScreen('levels')">🚀 Speedrun</button>
+<button class="modebtn" onclick="currentMode='practice';showScreen('levels')">🎯 Practice</button>
+<button class="menubtn" onclick="showScreen('home')" style="margin-top:40px;">🏠 HOME</button>
+</div>
+
+<!-- SETTINGS SCREEN -->
+<div id="settings">
+<h1>⚙️ SETTINGS</h1>
+<div class="setting-item">
+<span>Character: </span>
+<div class="char-select">
+<button class="char-btn active" data-shape="cube">⬜</button>
+<button class="char-btn" data-shape="circle">⭕</button>
+<button class="char-btn" data-shape="triangle">🔺</button>
+<button class="char-btn" data-shape="diamond">💎</button>
+</div>
+</div>
+<button class="menubtn" onclick="showScreen('home')" style="margin-top:40px;">🏠 HOME</button>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game">
+<canvas id="canvas" width="800" height="500"></canvas>
+<div id="hud">
+<div>⭐ <span id="score">0</span></div>
+<div>❤️ <span id="lives">3</span></div>
+<div><span id="level">1</span>/4</div>
+</div>
+<div id="controls">
+💡 Tap=Jump | Double Tap=Double Jump | Hold=Triple Jump
+</div>
+<button id="backbtn" onclick="showScreen('home')">🏠</button>
+</div>
+
+<audio id="music" src="music.mp3" loop></audio>
+
+<script>
+// Game state
+let currentScreen = 'loading';
+let currentLevel = 1;
+let currentMode = 'classic';
+let currentShape = 'cube';
+let gameState = {score:0, lives:3, jumps:0, speed:5, gravity:0.6};
+
+// Screen management
+function showScreen(screen){
+  document.querySelectorAll('div[id]').forEach(div=>div.style.display='none');
+  document.getElementById(screen).style.display='block';
+  currentScreen = screen;
+  if(screen=='home') resetGame();
+}
+
+// Character selection
+document.querySelectorAll('.char-btn').forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelector('.char-btn.active').classList.remove('active');
+    btn.classList.add('active');
+    currentShape = btn.dataset.shape;
+  }
+});
+
+// Loading
+setTimeout(()=>{
+  document.getElementById('loading').style.opacity='0';
+  setTimeout(()=>showScreen('home'),1000);
+},3000);
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let keys = {}, lastTap = 0, tapCount = 0;
+let obstacles = [], groundBlocks = [], particles = [];
+let player = {x:80, y:400, vy:0, w:40, h:40};
+
+// Input
+canvas.addEventListener('touchstart', handleInput);
+canvas.addEventListener('mousedown', handleInput);
+document.addEventListener('keydown', e=>keys[e.key]=true);
+document.addEventListener('keyup', e=>keys[e.key]=false);
+
+function handleInput(e){
+  e.preventDefault();
+  let now = Date.now();
+  if(now - lastTap < 300){
+    tapCount++;
+  }else{
+    tapCount = 1;
+  }
+  lastTap = now;
+  
+  if(tapCount==1) jump(1);
+  else if(tapCount==2) jump(2);
+}
+
+function jump(power){
+  if(player.y > 380){
+    player.vy = -(12 + power*3);
+    gameState.jumps = power;
+    createParticles();
+  }
+}
+
+// Level data
+const levels = {
+  1: {name:'Classic', obstacles:1500, speed:5, spikeChance:0.3},
+  2: {name:'Spikes', obstacles:2000, speed:6, spikeChance:0.7},
+  3: {name:'Jumps', obstacles:2500, speed:7, spikeChance:0.5}
+};
+
+function startGame(level){
+  currentLevel = level;
+  gameState = {score:0, lives:3, jumps:0, speed:levels[level].speed, gravity:0.6};
+  obstacles = []; groundBlocks = []; particles = [];
+  player = {x:80, y:400, vy:0, w:40, h:40};
+  document.getElementById('music').play();
+  showScreen('game');
+  updateHUD();
+  gameLoop();
+}
+
+function resetGame(){
+  gameState.score = 0;
+  gameState.lives = 3;
+}
+
+// Game objects
+function spawnObstacle(){
+  let type = Math.random();
+  let obs = {x:canvas.width+50, y:440};
+  
+  if(type < levels[currentLevel].spikeChance){
+    // Spike
+    obs.type = 'spike';
+    obs.w = 40;
+    obs.h = 60;
+  }else if(type < 0.7){
+    // Big jumpable block
+    obs.type = 'block';
+    obs.w = 80;
+    obs.h = Math.random()*100 + 80;
+    obs.y = 440 - obs.h;
+  }else{
+    // Double spike
+    obs.type = 'double';
+    obs.w = 100;
+  }
+  obstacles.push(obs);
+}
+
+setInterval(spawnObstacle, 1000);
+
+// Particles
+function createParticles(){
+  for(let i=0; i<8; i++){
+    particles.push({
+      x: player.x+20,
+      y: player.y+40,
+      vx: (Math.random()-0.5)*8,
+      vy: Math.random()*-5,
+      life: 25,
+      maxLife: 25
+    });
+  }
+}
+
+function updateHUD(){
+  document.getElementById('score').textContent = gameState.score;
+  document.getElementById('lives').textContent = gameState.lives;
+  document.getElementById('level').textContent = currentLevel;
+}
+
+function drawPlayer(){
+  ctx.save();
+  ctx.shadowColor = '#0ff';
+  ctx.shadowBlur = 25;
+  ctx.translate(player.x+20, player.y+20);
+  
+  switch(currentShape){
+    case 'cube':
+      ctx.fillStyle = '#0ff';
+      ctx.fillRect(-20,-20,40,40);
+      break;
+    case 'circle':
+      ctx.fillStyle = '#0ff';
+      ctx.beginPath();
+      ctx.arc(0,0,20,0,Math.PI*2);
+      ctx.fill();
+      break;
+    case 'triangle':
+      ctx.fillStyle = '#ff0';
+      ctx.beginPath();
+      ctx.moveTo(0,-25);
+      ctx.lineTo(-20,15);
+      ctx.lineTo(20,15);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    case 'diamond':
+      ctx.fillStyle = '#f0f';
+      ctx.beginPath();
+      ctx.moveTo(0,-25);
+      ctx.lineTo(25,0);
+      ctx.lineTo(0,25);
+      ctx.lineTo(-25,0);
+      ctx.closePath();
+      ctx.fill();
+      break;
+  }
+  ctx.restore();
+}
+
+function checkCollision(){
+  for(let obs of obstacles){
+    if(player.x < obs.x + obs.w &&
+       player.x + 40 > obs.x &&
+       player.y + 40 > obs.y){
+      return true;
+    }
+  }
+  return false;
+}
+
+function gameLoop(){
+  // Clear
+  ctx.fillStyle = '#0a0a1a';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  
+  // Background grid
+  ctx.strokeStyle = 'rgba(0,255,255,0.1)';
+  ctx.lineWidth = 1;
+  for(let x=0; x<canvas.width; x+=50){
+    ctx.beginPath();
+    ctx.moveTo(x,0);
+    ctx.lineTo(x,canvas.height);
+    ctx.stroke();
+  }
+  
+  // Update player
+  if(keys[' '] || keys['ArrowUp']) jump(1);
+  
+  player.vy += gameState.gravity;
+  player.y += player.vy;
+  if(player.y > 400) {
+    player.y = 400;
+    player.vy = 0;
+  }
+  
+  // Move obstacles
+  obstacles.forEach(obs=>{
+    obs.x -= gameState.speed;
+  });
+  obstacles = obstacles.filter(obs=>obs.x > -100);
+  
+  // Ground
+  ctx.fillStyle = '#333';
+  ctx.fillRect(0,440,canvas.width,60);
+  
+  // Draw obstacles
+  ctx.shadowColor = '#f00';
+  ctx.shadowBlur = 20;
+  obstacles.forEach(obs=>{
+    ctx.fillStyle = '#f22';
+    if(obs.type === 'spike'){
+      ctx.beginPath();
+      ctx.moveTo(obs.x+10,440);
+      ctx.lineTo(obs.x+30,380);
+      ctx.lineTo(obs.x+50,440);
+      ctx.closePath();
+      ctx.fill();
+    }else if(obs.type === 'double'){
+      // Two spikes
+      ctx.beginPath();
+      ctx.moveTo(obs.x+10,440);
+      ctx.lineTo(obs.x+30,390);
+      ctx.lineTo(obs.x+50,440);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(obs.x+60,440);
+      ctx.lineTo(obs.x+80,390);
+      ctx.lineTo(obs.x+100,440);
+      ctx.closePath();
+      ctx.fill();
+    }else{ // block
+      ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+    }
+  });
+  ctx.shadowBlur = 0;
+  
+  // Particles
+  particles.forEach(p=>{
+    p.vx *= 0.98;
+    p.vy += 0.3;
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life--;
+    ctx.save();
+    ctx.globalAlpha = p.life/p.maxLife;
+    ctx.fillStyle = '#0ff';
+    ctx.fillRect(p.x, p.y, 6, 6);
+    ctx.restore();
+  });
+  particles = particles.filter(p=>p.life>0);
+  
+  // Draw player
+  drawPlayer();
+  
+  // Update score
+  gameState.score++;
+  updateHUD();
+  
+  // Collision
+  if(checkCollision()){
+    gameState.lives--;
+    if(gameState.lives <= 0){
+      alert(`GAME OVER!\nLevel ${currentLevel} - ${levels[currentLevel].name}\nScore: ${gameState.score}`);
+      showScreen('home');
+      return;
+    }
+    // Reset position
+    player.x = 80;
+    player.y = 400;
+    player.vy = 0;
+    obstacles = obstacles.filter(obs=>obs.x < canvas.width-200);
+  }
+  
+  requestAnimationFrame(gameLoop);
+}
+</script>
+
+</body>
+</html>
